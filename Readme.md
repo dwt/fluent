@@ -24,8 +24,9 @@ To understand this code, I have to start in the middle at `"ba,dc".split(",")`, 
 
 Wouldn't it be nice if we could think and write code in the same order? Something like how you would write this in other languages?
 
+    >>> import fluentpy as _
     >>> _("ba,dc").split(",").sorted(reverse=True).map(str.upper)._
-    ['DC', 'BA']
+    ('DC', 'BA')
 
 "Why no, but python has list comprehensions for that", you might say? Let's see:
 
@@ -41,9 +42,9 @@ The backtracking problem persists. Additionally, if the filtering has to be done
 
 The solution? Nest them!
 
-    >>> [each for each in 
-            (inner.upper() for inner in sorted("ba,dc".split(","), reverse=True))
-            if each.startswith('D')]
+    >>> [each for each in
+    ...  (inner.upper() for inner in sorted("ba,dc".split(","), reverse=True))
+    ...  if each.startswith('D')]
     ['DC']
 
 Which gets us back to all the initial problems with nested statements and manually having to check closing parentheses.
@@ -53,9 +54,11 @@ Compare it to this:
     >>> processed = []
     >>> parts = "ba,dc".split(",")
     >>> for item in sorted(parts, reverse=True):
-    >>>     uppercases = item.upper()
-    >>>     if uppercased.startswith('D')
-    >>>         processed.append(uppercased)
+    ...     uppercased = item.upper()
+    ...     if uppercased.startswith('D'):
+    ...         processed.append(uppercased)
+    >>> processed
+    ['DC']
 
 With basic Python, this is as close as it gets for code to read in execution order. So that is usually what I end up doing.
 
@@ -68,13 +71,13 @@ Oh well.
 So let's return to this:
 
     >>> (
-        _("ba,dc")
-        .split(",")
-        .sorted(reverse=True)
-        .map(str.upper)
-        .filter(_.each.startswith('D')._)
-        ._
-    )
+    ...     _("ba,dc")
+    ...     .split(",")
+    ...     .sorted(reverse=True)
+    ...     .map(str.upper)
+    ...     .filter(_.each.startswith('D')._)
+    ...     ._
+    ... )
     ('DC',)
 
 Sure you are not used to this at first, but consider the advantages. The intermediate variable names are abstracted away - the data flows through the methods completely naturally. No jumping back and forth to parse this at all. It just reads and writes exactly in the order it is computed. As a bonus, there's no parentheses stack to keep track of. And it is shorter too!
